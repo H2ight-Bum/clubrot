@@ -1,0 +1,71 @@
+CREATE DATABASE fandom_den CHARACTER SET utf8mb4;
+USE fandom_den;
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(30) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  is_admin BOOLEAN NOT NULL DEFAULT 0,
+  avatar VARCHAR(60),
+  email VARCHAR(190) UNIQUE,
+  bio VARCHAR(200),
+  is_banned BOOLEAN NOT NULL DEFAULT 0
+);
+CREATE TABLE clubs (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  owner_id INT NOT NULL,
+  name VARCHAR(60) NOT NULL,
+  genre VARCHAR(20) NOT NULL,
+  description VARCHAR(500) NOT NULL,
+  is_private BOOLEAN NOT NULL DEFAULT 0,
+  picture VARCHAR(60),
+  hidden BOOLEAN NOT NULL DEFAULT 0,
+  FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE memberships (
+  club_id INT NOT NULL,
+  user_id INT NOT NULL,
+  status ENUM('pending','member','banned') NOT NULL,
+  PRIMARY KEY (club_id, user_id),
+  FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE threads (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  club_id INT NOT NULL,
+  user_id INT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  FOREIGN KEY (club_id) REFERENCES clubs(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE posts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  thread_id INT NOT NULL,
+  user_id INT NOT NULL,
+  body TEXT NOT NULL,
+  image VARCHAR(60),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE likes (
+  post_id INT NOT NULL,
+  user_id INT NOT NULL,
+  PRIMARY KEY (post_id, user_id),
+  FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE poll_options (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  thread_id INT NOT NULL,
+  label VARCHAR(80) NOT NULL,
+  FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE CASCADE
+);
+CREATE TABLE votes (
+  thread_id INT NOT NULL,
+  user_id INT NOT NULL,
+  option_id INT NOT NULL,
+  PRIMARY KEY (thread_id, user_id),
+  FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (option_id) REFERENCES poll_options(id) ON DELETE CASCADE
+);
