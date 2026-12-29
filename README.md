@@ -23,3 +23,9 @@ HTML, CSS, JavaScript (delete confirmation), PHP 8, MySQL (PDO).
 - `schema.sql`, `style.css`, `uploads/`
 - `feed.php`: posts, hearts, comments and polls
 - `app.js`, `theme.js`: in-page actions, effects and themes
+FOR LIVE TESTING <3
+## Live demo
+https://clubrot.freehosting.dev
+
+Create an account to explore the site. No installation needed.
+
